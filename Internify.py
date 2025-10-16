@@ -13,6 +13,35 @@ app.config['MYSQL_DB'] = 'internify'
 mysql = MySQL(app)
 
 
+@app.context_processor
+def inject_notifications():
+    """Inject unread notification count into all templates for logged-in company users."""
+    try:
+        if 'CName' in session:
+            cur = mysql.connection.cursor()
+            # ensure notifications table exists
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS notifications (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                recipient VARCHAR(255) NOT NULL,
+                actor VARCHAR(255),
+                tital TEXT,
+                message TEXT,
+                is_read TINYINT DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """)
+            mysql.connection.commit()
+            cur.execute("SELECT COUNT(*) FROM notifications WHERE recipient = %s AND is_read = 0", (session['CName'],))
+            cnt = cur.fetchone()[0]
+            cur.close()
+            return dict(notification_count=cnt)
+    except Exception:
+        # if DB not available or other error, return zero
+        return dict(notification_count=0)
+    return dict(notification_count=0)
+
+
 @app.route('/')
 def hello_world():
     return render_template('index2.html')
@@ -193,12 +222,53 @@ def Apply():
         cur.execute("INSERT INTO `apply`(`stu_name`, `tital`, `c_name`) VALUES (%s,%s,%s)", (x,tital,cname))
         mysql.connection.commit()
         cur.close()
+        # create a notification for the company that a student applied
+        try:
+            cur = mysql.connection.cursor()
+            cur.execute("INSERT INTO notifications (recipient, actor, tital, message, is_read) VALUES (%s,%s,%s,%s,0)", (cname, x, tital, f"{x} applied for {tital}"))
+            mysql.connection.commit()
+            cur.close()
+        except Exception:
+            pass
         
         cur = mysql.connection.cursor()
         cur.execute("SELECT * FROM internship")
         data = cur.fetchall()  # Fetch all rows from the result set
         cur.close()
     return render_template('studentpage02.html',x=x,data = data)
+
+
+@app.route('/notifications')
+def notifications():
+    # Only company users see company notifications via their CName in session
+    if 'CName' not in session:
+        return redirect(url_for('login_page_company'))
+    cname = session['CName']
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT id, actor, tital, message, is_read, created_at FROM notifications WHERE recipient = %s ORDER BY created_at DESC", (cname,))
+    notes = cur.fetchall()
+    cur.close()
+    # also fetch a small preview for header dropdown
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT id, actor, tital, message, is_read, created_at FROM notifications WHERE recipient = %s ORDER BY created_at DESC LIMIT 5", (cname,))
+    preview = cur.fetchall()
+    cur.close()
+    return render_template('notifications.html', notifications=notes, notifications_preview=preview)
+
+
+@app.route('/mark_notification/<int:nid>')
+def mark_notification(nid):
+    if 'CName' not in session:
+        return redirect(url_for('login_page_company'))
+    try:
+        cur = mysql.connection.cursor()
+        cur.execute("UPDATE notifications SET is_read = 1 WHERE id = %s AND recipient = %s", (nid, session['CName']))
+        mysql.connection.commit()
+        cur.close()
+    except Exception:
+        pass
+    # redirect back to notifications page or referrer
+    return redirect(request.referrer or url_for('notifications'))
 
 
 @app.route('/login_process_company', methods=['GET', 'POST'])

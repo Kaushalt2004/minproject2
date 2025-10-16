@@ -1,0 +1,80 @@
+/* Minimal, mobile-first responsive styles for Internify */
+:root{
+  --bg:#f5f7fb;
+  --card:#fff;
+  --muted:#6b7280;
+  --primary:#0a66c2;
+  --accent:#0366d6;
+  --success:#16a34a;
+  --danger:#dc2626;
+  --container:1100px;
+  --radius:10px;
+  --gap:16px;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#0f172a}
+.container{max-width:var(--container);margin:0 auto;padding:16px}
+.site-header{background:#fff;border-bottom:1px solid #e6e9ef}
+.header-inner{display:flex;gap:12px;align-items:center;padding:12px}
+.brand{font-weight:700;color:var(--primary);text-decoration:none;font-size:20px}
+.search-wrap{flex:1}
+.search-input{width:100%;padding:8px 12px;border-radius:999px;border:1px solid #e2e8f0}
+.main-nav{display:flex;gap:10px;align-items:center}
+.main-nav .nav-item{color:#334155;text-decoration:none;padding:6px 8px;border-radius:6px;font-size:14px}
+.mobile-menu-toggle{display:none;background:transparent;border:0;font-size:20px}
+
+.badge{background:var(--danger);color:#fff;padding:2px 6px;border-radius:999px;font-size:12px;margin-left:6px}
+.notifications-dropdown{position:relative}
+.notif-btn{background:transparent;border:0;cursor:pointer;padding:6px 8px}
+.notif-panel{position:absolute;right:0;top:36px;width:320px;background:var(--card);box-shadow:0 6px 20px rgba(15,23,42,0.12);border-radius:10px;padding:12px;display:none;z-index:40}
+.notifications-dropdown:hover .notif-panel,.notifications-dropdown:focus-within .notif-panel{display:block}
+.notif-list{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+.notif-item{padding:8px;border-bottom:1px solid #eef2f7}
+.notif-item.unread{background:#f1f5f9}
+.notif-text{font-size:14px}
+.notif-actions{padding-top:8px;text-align:center}
+.notif-actions a{color:var(--accent);text-decoration:none}
+.layout-grid{display:grid;grid-template-columns:220px 1fr 280px;gap:20px;padding:20px}
+.left-col .card,.right-col .card{background:var(--card);padding:12px;border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,23,42,0.04)}
+.card{background:var(--card);padding:16px;border-radius:var(--radius);box-shadow:0 6px 20px rgba(15,23,42,0.06)}
+.profile-card{padding:0}
+.profile-header{display:flex;gap:18px;align-items:center;padding:20px;border-bottom:1px solid #eef2f7}
+.avatar-large{width:96px;height:96px;border-radius:999px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.avatar-large img{width:100%;height:100%;object-fit:cover}
+.avatar-fallback{font-size:32px;color:#fff;background:var(--muted);width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.profile-meta{flex:1}
+.profile-name{margin:0;font-size:22px}
+.profile-bio{margin:6px 0;color:var(--muted)}
+.profile-actions{display:flex;gap:8px;margin-top:8px}
+.btn{display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid transparent;background:#fff;cursor:pointer}
+.btn.small{padding:6px 8px;font-size:13px}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.outline{background:transparent;border:1px solid #cbd5e1}
+.btn.success{background:var(--success);color:#fff}
+.btn.danger{background:var(--danger);color:#fff}
+.profile-body{padding:16px}
+.profile-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.profile-section{background:transparent;padding:8px}
+.profile-section.wide{grid-column:1}
+.profile-links{list-style:none;padding:0;margin:0}
+.profile-links li{margin:4px 0}
+.muted{color:var(--muted)}
+.inline-form{display:inline-block;margin-right:8px}
+.site-footer{padding:20px;text-align:center;color:var(--muted)}
+
+/* Responsive tweaks */
+@media(min-width:900px){
+  .profile-grid{grid-template-columns:240px 200px 1fr}
+  .profile-section.wide{grid-column:3}
+}
+@media(max-width:900px){
+  .layout-grid{grid-template-columns:1fr;}
+  .left-col,.right-col{display:none}
+  .mobile-menu-toggle{display:block}
+  .main-nav{display:none}
+}
+
+/* small helpers */
+.card a{color:var(--accent);text-decoration:none}
+input[type=file]{display:none}

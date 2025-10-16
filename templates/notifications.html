@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Notifications</h2>
+  {% if notifications and notifications|length > 0 %}
+    <ul class="notifications-list">
+      {% for n in notifications %}
+        <li class="notification-item {% if n[4] == 0 %}unread{% endif %}">
+          <div class="notif-main">
+            <div class="notif-title">{{ n[3] }}</div>
+            <div class="notif-meta muted">From: {{ n[1] }} — {{ n[5] }}</div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No notifications yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

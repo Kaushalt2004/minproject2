@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Internify{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="{{ url_for('hello_world') }}">Internify</a>
+        <div class="search-wrap">
+          <input aria-label="Search" class="search-input" placeholder="Search internships, people, companies" />
+        </div>
+        <nav class="main-nav">
+          <a href="#" class="nav-item">Jobs</a>
+          <a href="#" class="nav-item">My Network</a>
+          <a href="#" class="nav-item">Messages</a>
+          <div class="nav-item notifications-dropdown">
+            <button class="notif-btn" aria-haspopup="true" aria-expanded="false">Notifications
+              {% if notification_count and notification_count > 0 %}
+                <span class="badge">{{ notification_count }}</span>
+              {% endif %}
+            </button>
+            <div class="notif-panel">
+              {% include 'notifications_preview.html' %}
+              <div class="notif-actions">
+                <a href="{{ url_for('notifications') }}">View all</a>
+              </div>
+            </div>
+          </div>
+          <a href="{{ url_for('login_page') }}" class="nav-item profile-link">Profile</a>
+        </nav>
+        <button class="mobile-menu-toggle" aria-label="Open menu">☰</button>
+      </div>
+    </header>
+
+    <main class="container layout-grid">
+      <aside class="left-col">
+        {% block left %}
+        <div class="card sidebar-profile">
+          <div class="avatar">A</div>
+          <div class="sidebar-name">Welcome</div>
+          <a class="btn small" href="#">View profile</a>
+        </div>
+        <div class="card sidebar-links">
+          <a href="#">My Jobs</a>
+          <a href="#">Saved</a>
+          <a href="#">Settings</a>
+        </div>
+        {% endblock %}
+      </aside>
+
+      <section class="main-col">
+        {% block content %}{% endblock %}
+      </section>
+
+      <aside class="right-col">
+        {% block right %}
+        <div class="card suggestions">
+          <h4>People you may know</h4>
+          <p class="muted">Suggestions will appear here.</p>
+        </div>
+        {% endblock %}
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">© {{ now().year if now is defined else '2025' }} Internify</div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+  </body>
+  </html>

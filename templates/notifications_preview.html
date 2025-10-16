@@ -1,0 +1,22 @@
+{# Small preview list used in header dropdown. Expects `notification_count` injected and we query recent notifications in the view that renders the template context. If not available, will attempt to show basic message #}
+<div class="notif-preview">
+  {% if 'CName' in session %}
+    {% set recent = None %}
+    {% set _ = (recent) %}
+    {# We'll try to fetch recent notifications via a lightweight approach: the notifications view already exists; for this include we assume the context provides `notifications_preview` or we'll show a placeholder #}
+    {% if notifications_preview is defined and notifications_preview %}
+      <ul class="notif-list">
+        {% for n in notifications_preview %}
+          <li class="notif-item {% if n[4] == 0 %}unread{% endif %}">
+            <div class="notif-text">{{ n[3] }}</div>
+            <a class="small muted" href="{{ url_for('mark_notification', nid=n[0]) }}">Mark read</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="muted">No recent notifications</div>
+    {% endif %}
+  {% else %}
+    <div class="muted">Sign in to see notifications</div>
+  {% endif %}
+</div>
